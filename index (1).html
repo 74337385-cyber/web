@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Red Violeta — Seguridad Personal & Safe Walk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #180836;
+      --bg-violet: #2e1065;
+      --card-bg: rgba(46, 16, 101, 0.55);
+      --card-border: rgba(167, 139, 250, 0.25);
+      --lavender: #a78bfa;
+      --lavender-light: #ddd6fe;
+      --rose-alert: #f43f5e;
+      --rose-glow: rgba(244, 63, 94, 0.45);
+      --emerald-safe: #10b981;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, #3b0764, var(--bg-deep) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: 2rem;
+    }
+
+    /* HEADER FIJO CON BOTÓN SOS DESACOPLADO */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      width: 100%;
+      background: rgba(24, 8, 54, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--lavender), #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--lavender);
+      font-weight: 500;
+    }
+
+    .btn-sos {
+      background: linear-gradient(135deg, var(--rose-alert), #e11d48);
+      color: #fff;
+      border: none;
+      padding: 0.65rem 1.3rem;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 0 0 0 var(--rose-glow);
+      animation: pulse-sos 2s infinite;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-sos:active {
+      transform: scale(0.95);
+    }
+
+    @keyframes pulse-sos {
+      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.65); }
+      70% { box-shadow: 0 0 0 12px rgba(244, 63, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+    }
+
+    /* BANNER / MODAL EMERGENCIA INMEDIATA */
+    #sos-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(15, 4, 34, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 1.5rem;
+      overflow-y: auto;
+      animation: fadeIn 0.2s ease;
+    }
+
+    #sos-overlay.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sos-panel {
+      width: 100%;
+      max-width: 460px;
+      background: linear-gradient(180deg, #3b0d26 0%, #1e0a3c 100%);
+      border: 2px solid var(--rose-alert);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 20px 50px rgba(244, 63, 94, 0.3);
+    }
+
+    .sos-panel h2 {
+      color: #fff;
+      font-size: 1.35rem;
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .sos-subtitle {
+      font-size: 0.88rem;
+      color: #fecdd3;
+      margin-bottom: 1.1rem;
+      line-height: 1.4;
+    }
+
+    .gps-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      border-radius: 12px;
+      padding: 0.8rem 1rem;
+      margin-bottom: 1.1rem;
+      font-size: 0.82rem;
+    }
+
+    .gps-box strong {
+      color: #fda4af;
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .emergency-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .call-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 0.75rem;
+      text-decoration: none;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      transition: background 0.2s;
+    }
+
+    .call-card:hover {
+      background: rgba(244, 63, 94, 0.28);
+      border-color: var(--rose-alert);
+    }
+
+    .call-card .num {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #fda4af;
+    }
+
+    .call-card .label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .btn-close-sos {
+      width: 100%;
+      padding: 0.75rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: transparent;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* CONTENEDOR PRINCIPAL */
+    main {
+      width: 100%;
+      max-width: 960px;
+      padding: 1.25rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 780px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 1.35rem;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 32px rgba(10, 3, 25, 0.45);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .card-header h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--lavender-light);
+    }
+
+    /* MÓDULO SAFE WALK & ANILLO 3D */
+    .setup-bar {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .setup-bar input {
+      width: 95px;
+      padding: 0.6rem 0.75rem;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: rgba(18, 6, 42, 0.7);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      color: #fff;
+      border: none;
+      padding: 0.6rem 1rem;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-safe {
+      width: 100%;
+      background: linear-gradient(135deg, var(--emerald-safe), #059669);
+      color: #fff;
+      border: none;
+      padding: 0.75rem;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      margin-top: 0.75rem;
+      display: none;
+    }
+
+    /* ANILLO CIRCULAR 3D (SVG + CSS) */
+    .ring-wrapper {
+      position: relative;
+      width: 170px;
+      height: 170px;
+      margin: 0.5rem auto 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 600px;
+    }
+
+    .ring-3d {
+      width: 170px;
+      height: 170px;
+      transform: rotate(-90deg) rotateX(12deg);
+      filter: drop-shadow(0 10px 14px rgba(139, 92, 246, 0.45));
+      transition: transform 0.4s ease;
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: rgba(167, 139, 250, 0.16);
+      stroke-width: 12;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: url(#violetGrad);
+      stroke-width: 12;
+      stroke-linecap: round;
+      stroke-dasharray: 440;
+      stroke-dashoffset: 440;
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ring-center {
+      position: absolute;
+      text-align: center;
+    }
+
+    .timer-display {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #fff;
+    }
+
+    .percent-display {
+      font-size: 0.78rem;
+      color: var(--lavender);
+      font-weight: 600;
+    }
+
+    /* CHECKPOINTS EDITABLES */
+    .checkpoint-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .checkpoint-item {
+      background: rgba(24, 8, 54, 0.65);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 0.65rem 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .checkpoint-item.fade-out {
+      opacity: 0;
+      transform: translateX(18px) scale(0.96);
+      pointer-events: none;
+    }
+
+    .checkpoint-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--lavender);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .checkpoint-text {
+      flex: 1;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      outline: none;
+      border-bottom: 1px dashed transparent;
+      padding-bottom: 2px;
+    }
+
+    .checkpoint-text:focus {
+      border-bottom-color: var(--lavender);
+    }
+
+    .history-log {
+      margin-top: 0.9rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(167, 139, 250, 0.15);
+      padding-top: 0.65rem;
+    }
+
+    /* CHAT ASISTENTE RED VIOLETA */
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      height: 510px;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding-right: 0.25rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .msg {
+      max-width: 88%;
+      padding: 0.75rem 0.95rem;
+      border-radius: 16px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      white-space: pre-line;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      background: rgba(124, 58, 237, 0.24);
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      border-bottom-left-radius: 4px;
+      color: var(--text-main);
+    }
+
+    .msg.bot.crisis {
+      background: rgba(244, 63, 94, 0.22);
+      border: 1.5px solid var(--rose-alert);
+      color: #ffe4e6;
+      font-weight: 600;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #7c3aed, #5b21b6);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .chip {
+      background: rgba(167, 139, 250, 0.14);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      color: var(--lavender-light);
+      padding: 0.38rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .chip:hover {
+      background: rgba(167, 139, 250, 0.3);
+    }
+
+    .chat-input-bar {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .chat-input-bar input {
+      flex: 1;
+      padding: 0.7rem 0.9rem;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: rgba(18, 6, 42, 0.8);
+      color: #fff;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .chat-input-bar input:focus {
+      border-color: var(--lavender);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CABECERA CON BOTÓN SOS INDEPENDIENTE -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">RV</div>
+      <div>
+        <h1>Red Violeta</h1>
+        <span>Acompañamiento y prevención</span>
+      </div>
+    </div>
+    <button class="btn-sos" id="btn-sos-trigger" aria-label="Activar panel de emergencia SOS">
+      <span>●</span> SOS
+    </button>
+  </header>
+
+  <!-- PANTALLA DE EMERGENCIA INMEDIATA (DESACOPLADA DEL CHAT) -->
+  <div id="sos-overlay" role="dialog" aria-modal="true" aria-labelledby="sos-title">
+    <div class="sos-panel">
+      <h2 id="sos-title">⚠️ Modo Emergencia Activo</h2>
+      <p class="sos-subtitle">Busca un lugar seguro e iluminado. No necesitas dar explicaciones; usa los accesos directos si puedes hacerlo sin riesgo.</p>
+
+      <div class="gps-box">
+        <strong>📍 Ubicación del dispositivo (Vista previa local):</strong>
+        <span id="gps-coords">Obteniendo coordenadas o usando última referencia segura...</span>
+      </div>
+
+      <div class="emergency-grid">
+        <a href="tel:105" class="call-card">
+          <span class="num">105</span>
+          <span class="label">Policía Nacional (PNP)</span>
+        </a>
+        <a href="tel:100" class="call-card">
+          <span class="num">100</span>
+          <span class="label">Línea 100 — Violencia Familiar</span>
+        </a>
+        <a href="tel:106" class="call-card">
+          <span class="num">106</span>
+          <span class="label">SAMU — Emergencias Médicas</span>
+        </a>
+        <a href="tel:116" class="call-card">
+          <span class="num">116</span>
+          <span class="label">Bomberos Voluntarios</span>
+        </a>
+      </div>
+
+      <button class="btn-close-sos" id="btn-close-sos">Cerrar panel de emergencia</button>
+    </div>
+  </div>
+
+  <!-- INTERFAZ PRINCIPAL -->
+  <main>
+    <!-- MÓDULO 1: SAFE WALK & TEMPORIZADOR -->
+    <section class="card" aria-label="Recorrido Seguro Safe Walk">
+      <div class="card-header">
+        <h2>🛡️ Recorrido Seguro (Safe Walk)</h2>
+        <span style="font-size:0.75rem; color:var(--lavender);">Editable</span>
+      </div>
+
+      <div class="setup-bar">
+        <input type="number" id="minutes-input" min="1" max="180" value="15" aria-label="Minutos del recorrido" />
+        <button class="btn-primary" id="btn-configure">Configurar</button>
+        <button class="btn-primary" id="btn-start-walk" style="background: linear-gradient(135deg, #a855f7, #7e22ce);">Iniciar Recorrido</button>
+      </div>
+
+      <!-- ANILLO CIRCULAR 3D (SVG + CSS) -->
+      <div class="ring-wrapper">
+        <svg class="ring-3d" viewBox="0 0 160 160">
+          <defs>
+            <linearGradient id="violetGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#c4b5fd" />
+              <stop offset="50%" stop-color="#8b5cf6" />
+              <stop offset="100%" stop-color="#f43f5e" />
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="80" cy="80" r="70" />
+          <circle class="ring-progress" id="ring-progress" cx="80" cy="80" r="70" />
+        </svg>
+        <div class="ring-center">
+          <div class="timer-display" id="timer-display">15:00</div>
+          <div class="percent-display" id="percent-display">0 % completado</div>
+        </div>
+      </div>
+
+      <!-- PUNTOS DE CONTROL EDITABLES -->
+      <ul class="checkpoint-list" id="checkpoint-list"></ul>
+
+      <button class="btn-safe" id="btn-arrived-safe">✓ Llegué a salvo (Guardar y reiniciar)</button>
+
+      <div class="history-log" id="history-log">
+        <strong>Último registro:</strong> Sin recorridos completados aún.
+      </div>
+    </section>
+
+    <!-- MÓDULO 2: ASISTENTE VIRTUAL RED VIOLETA -->
+    <section class="card chat-container" aria-label="Asistente Virtual Red Violeta">
+      <div class="card-header">
+        <h2>💜 Asistente Red Violeta</h2>
+        <span style="font-size:0.75rem; color:var(--lavender);">Guía preventiva</span>
+      </div>
+
+      <div class="chat-messages" id="chat-messages">
+        <div class="msg bot">Hola, estoy aquí para acompañarte. Puedo explicarte cómo usar el botón SOS, configurar tu Safe Walk, orientarte sobre privacidad o ayudarte a redactar un reporte. ¿En qué te apoyo hoy?</div>
+      </div>
+
+      <div class="chips-row">
+        <button class="chip" data-query="Uso de SOS y Red de Confianza">Uso de SOS y Red de Confianza</button>
+        <button class="chip" data-query="Privacidad y GPS">Privacidad y GPS</button>
+        <button class="chip" data-query="Redactar reporte de incidente">Redactar reporte de incidente</button>
+      </div>
+
+      <form class="chat-input-bar" id="chat-form">
+        <input type="text" id="chat-input" placeholder="Escribe tu consulta aquí..." autocomplete="off" required />
+        <button type="submit" class="btn-primary">Enviar</button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    /* ==========================================================
+       1. SISTEMA SOS INDEPENDIENTE (DESACOPLADO DEL ASISTENTE)
+       ========================================================== */
+    const btnSos = document.getElementById('btn-sos-trigger');
+    const sosOverlay = document.getElementById('sos-overlay');
+    const btnCloseSos = document.getElementById('btn-close-sos');
+    const gpsCoords = document.getElementById('gps-coords');
+
+    function openEmergencyPanel() {
+      sosOverlay.classList.add('active');
+      if ('geolocation' in navigator) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const lat = pos.coords.latitude.toFixed(5);
+            const lon = pos.coords.longitude.toFixed(5);
+            gpsCoords.textContent = `Lat: ${lat}, Lon: ${lon} (Precisión: ~${Math.round(pos.coords.accuracy)} m)`;
+          },
+          () => {
+            gpsCoords.textContent = 'Permiso de GPS no activo — Puedes activar ubicación en tu navegador o llamar directo.';
+          },
+          { timeout: 4000 }
+        );
+      } else {
+        gpsCoords.textContent = 'Geolocalización no disponible en este navegador.';
+      }
+    }
+
+    btnSos.addEventListener('click', openEmergencyPanel);
+    btnCloseSos.addEventListener('click', () => sosOverlay.classList.remove('active'));
+
+    /* ==========================================================
+       2. MÓDULO SAFE WALK + ANILLO CIRCULAR 3D (SVG + CSS)
+       ========================================================== */
+    const minutesInput = document.getElementById('minutes-input');
+    const btnConfigure = document.getElementById('btn-configure');
+    const btnStartWalk = document.getElementById('btn-start-walk');
+    const btnArrivedSafe = document.getElementById('btn-arrived-safe');
+    const timerDisplay = document.getElementById('timer-display');
+    const percentDisplay = document.getElementById('percent-display');
+    const ringProgress = document.getElementById('ring-progress');
+    const checkpointList = document.getElementById('checkpoint-list');
+    const historyLog = document.getElementById('history-log');
+
+    const CIRCUMFERENCE = 2 * Math.PI * 70; // ~439.82
+    ringProgress.style.strokeDasharray = CIRCUMFERENCE;
+    ringProgress.style.strokeDashoffset = CIRCUMFERENCE;
+
+    const defaultCheckpoints = [
+      'Salí del lugar',
+      'En transporte / ruta principal',
+      'Llegué a destino'
+    ];
+
+    let totalSeconds = 15 * 60;
+    let remainingSeconds = totalSeconds;
+    let timerInterval = null;
+    let completedCount = 0;
+    let totalItems = defaultCheckpoints.length;
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateRing(percent) {
+      const offset = CIRCUMFERENCE - (percent / 100) * CIRCUMFERENCE;
+      ringProgress.style.strokeDashoffset = offset;
+      percentDisplay.textContent = `${Math.round(percent)} % completado`;
+    }
+
+    function renderCheckpoints() {
+      checkpointList.innerHTML = '';
+      completedCount = 0;
+      totalItems = defaultCheckpoints.length;
+      updateRing(0);
+      btnArrivedSafe.style.display = 'none';
+
+      defaultCheckpoints.forEach((text) => {
+        const li = document.createElement('li');
+        li.className = 'checkpoint-item';
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+
+        const span = document.createElement('span');
+        span.className = 'checkpoint-text';
+        span.contentEditable = 'true';
+        span.textContent = text;
+
+        checkbox.addEventListener('change', () => {
+          if (checkbox.checked) {
+            completedCount++;
+            li.classList.add('fade-out');
+            const pct = (completedCount / totalItems) * 100;
+            updateRing(pct);
+
+            setTimeout(() => {
+              li.style.display = 'none';
+              if (completedCount === totalItems) {
+                btnArrivedSafe.style.display = 'block';
+              }
+            }, 430);
+          }
+        });
+
+        li.appendChild(checkbox);
+        li.appendChild(span);
+        checkpointList.appendChild(li);
+      });
+    }
+
+    btnConfigure.addEventListener('click', () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      const mins = Math.max(1, Math.min(180, parseInt(minutesInput.value, 10) || 15));
+      minutesInput.value = mins;
+      totalSeconds = mins * 60;
+      remainingSeconds = totalSeconds;
+      timerDisplay.textContent = formatTime(remainingSeconds);
+      renderCheckpoints();
+    });
+
+    btnStartWalk.addEventListener('click', () => {
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        if (remainingSeconds > 0) {
+          remainingSeconds--;
+          timerDisplay.textContent = formatTime(remainingSeconds);
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          timerDisplay.textContent = '00:00';
+          appendMessage('⏰ Tu tiempo estimado de Safe Walk finalizó. Si aún estás en camino, actualiza tu estado o usa el botón SOS si necesitas apoyo.', 'bot');
+        }
+      }, 1000);
+    });
+
+    btnArrivedSafe.addEventListener('click', () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      const elapsed = totalSeconds - remainingSeconds;
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      historyLog.innerHTML = `<strong>Último registro:</strong> Llegaste a salvo a las ${now} (duración: ${formatTime(elapsed)}).`;
+      remainingSeconds = totalSeconds;
+      timerDisplay.textContent = formatTime(remainingSeconds);
+      renderCheckpoints();
+    });
+
+    renderCheckpoints();
+
+    /* ==========================================================
+       3. ASISTENTE VIRTUAL RED VIOLETA (REGLAS & PROTOCOLO CRISIS)
+       ========================================================== */
+    const chatMessages = document.getElementById('chat-messages');
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+    const chips = document.querySelectorAll('.chip');
+
+    const crisisKeywords = [
+      'ayuda', 'socorro', 'peligro', 'me siguen', 'persiguiendo',
+      'miedo', 'acoso', 'acosando', 'emergencia', 'ataque', 'golpe', 'amenaza'
+    ];
+
+    function appendMessage(text, sender, isCrisis = false) {
+      const div = document.createElement('div');
+      div.className = `msg ${sender}${isCrisis ? ' crisis' : ''}`;
+      div.textContent = text;
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function generateAssistantReply(userText) {
+      const clean = userText.toLowerCase().trim();
+
+      // PROTOCOLO DE CRISIS: máximo 2 líneas, sin preguntas extra, sin culpar, sin inventar alertas
+      const isCrisis = crisisKeywords.some((kw) => clean.includes(kw));
+      if (isCrisis) {
+        return {
+          isCrisis: true,
+          text: 'Presiona el botón rojo SOS arriba ahora para ver líneas de auxilio y busca un lugar seguro o con gente.\nSi puedes hacerlo sin riesgo, llama al 105 (Policía) o al 100.'
+        };
+      }
+
+      if (clean.includes('sos') || clean.includes('red de confianza')) {
+        return {
+          isCrisis: false,
+          text: 'El botón SOS de la cabecera funciona de forma independiente y muestra números verificados (105, 100) y tu referencia GPS.\nRecuerda que el envío de alertas siempre lo activas tú directamente; nunca se envían solas.'
+        };
+      }
+
+      if (clean.includes('privacidad') || clean.includes('gps') || clean.includes('datos')) {
+        return {
+          isCrisis: false,
+          text: 'Tu ubicación GPS solo se consulta localmente cuando abres el panel SOS o activas permisos en tu navegador.\nRed Violeta no comparte tus datos ni tu ubicación sin tu consentimiento explícito.'
+        };
+      }
+
+      if (clean.includes('reporte') || clean.includes('incidente')) {
+        return {
+          isCrisis: false,
+          text: 'Aquí tienes una guía objetiva para anotar lo ocurrido:\n• Fecha, hora y lugar aproximado.\n• Descripción breve de los hechos (qué ocurrió).\n• Si hubo testigos, cámaras cercanas o placas.\nGuárdalo en un lugar seguro para presentarlo ante las autoridades si decides hacerlo.'
+        };
+      }
+
+      if (clean.includes('safe walk') || clean.includes('recorrido')) {
+        return {
+          isCrisis: false,
+          text: 'Elige los minutos arriba, pulsa "Configurar", edita tus puntos de control haciendo clic sobre el texto y presiona "Iniciar Recorrido".'
+        };
+      }
+
+      return {
+        isCrisis: false,
+        text: 'Estoy aquí para orientarte en prevención. Puedes preguntarme sobre el botón SOS, cómo configurar tu Safe Walk, privacidad de datos o pedir una plantilla para redactar un reporte.'
+      };
+    }
+
+    function handleUserQuery(text) {
+      if (!text.trim()) return;
+      appendMessage(text, 'user');
+      const reply = generateAssistantReply(text);
+      setTimeout(() => {
+        appendMessage(reply.text, 'bot', reply.isCrisis);
+      }, 220);
+    }
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = chatInput.value;
+      chatInput.value = '';
+      handleUserQuery(val);
+    });
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        handleUserQuery(chip.dataset.query);
+      });
+    });
+  </script>
+</body>
+</html>
